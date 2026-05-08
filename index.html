@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1A1A18">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Schalkwijk">
+  <title>Schalkwijk Totaalafbouw — Veldregistratie</title>
+  <link rel="apple-touch-icon" href="https://schalkwijktotaalafbouw.nl/wp-content/uploads/2026/01/schalkwijk-logo-dark-clean.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --dark: #1A1A18;
+      --orange: #D94F1E;
+      --orange-soft: #F4DACD;
+      --bg: #F4F4F2;
+      --card: #FFFFFF;
+      --text: #1A1A18;
+      --muted: #6B6B6B;
+      --border: #E2E2DE;
+      --success: #2E7D32;
+    }
+    html, body { background: var(--bg); color: var(--text); font-family: 'Barlow', system-ui, sans-serif; min-height: 100%; -webkit-font-smoothing: antialiased; }
+    body { display: flex; justify-content: center; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+    .app { width: 100%; max-width: 480px; min-height: 100vh; background: var(--bg); padding-bottom: 40px; }
+    .header { background: var(--dark); padding: 24px 16px; text-align: center; }
+    .header img { max-height: 56px; max-width: 80%; display: inline-block; }
+    .clock { background: var(--dark); color: #fff; padding: 0 16px 18px; text-align: center; font-family: 'Barlow Condensed', sans-serif; }
+    .clock .date { font-size: 13px; text-transform: uppercase; letter-spacing: 1.6px; color: #BFBFBA; margin-bottom: 4px; }
+    .clock .time { font-size: 38px; font-weight: 700; letter-spacing: 1.5px; line-height: 1; font-variant-numeric: tabular-nums; }
+    .container { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border-radius: 14px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .card h2 { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--dark); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .card h2 svg { color: var(--orange); }
+    label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.8px; }
+    input[type="text"], textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px;
+      font: 16px 'Barlow', system-ui, sans-serif; color: var(--text); background: #fff;
+      -webkit-appearance: none;
+    }
+    input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(217,79,30,0.12); }
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    textarea { resize: vertical; min-height: 86px; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 14px 12px; border: none; border-radius: 10px;
+      font: 700 14px 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: 1.2px;
+      cursor: pointer; transition: transform 0.1s ease, opacity 0.2s ease;
+      color: #fff;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn-primary { background: var(--orange); }
+    .btn-secondary { background: var(--dark); }
+    .btn-block { width: 100%; padding: 17px; font-size: 16px; letter-spacing: 1.4px; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .punch { font-size: 13px; color: var(--muted); margin-top: 10px; line-height: 1.55; padding: 10px 12px; background: #FAFAF8; border-radius: 8px; display: none; }
+    .punch.visible { display: block; }
+    .punch.in { border-left: 3px solid var(--success); }
+    .punch.out { border-left: 3px solid var(--orange); }
+    .punch strong { color: var(--text); font-weight: 600; }
+    .photo-input { position: absolute; left: -9999px; opacity: 0; }
+    .photo-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 16px; border: 2px dashed var(--border); border-radius: 10px;
+      background: #FAFAF8; color: var(--muted); cursor: pointer;
+      font: 500 14px 'Barlow', sans-serif;
+    }
+    .photo-btn:active { background: #F0F0EC; }
+    .photo-preview { margin-top: 12px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+    .photo-preview img { width: 100%; display: block; }
+    .photo-preview .remove { display: block; width: 100%; padding: 10px; background: #FAFAF8; color: var(--muted); border: none; border-top: 1px solid var(--border); font: 600 12px 'Barlow Condensed', sans-serif; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; }
+    .status-list { display: flex; flex-direction: column; gap: 10px; }
+    .status-row { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+    .status-row .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+    .status-row.ok .dot { background: var(--success); }
+    .status-row .label { color: var(--muted); flex: 1; }
+    .status-row .value { color: var(--text); font-weight: 500; text-align: right; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .submissions { margin-top: 8px; display: flex; flex-direction: column; gap: 10px; }
+    .submission {
+      background: #fff; border-left: 3px solid var(--orange); border-radius: 8px;
+      padding: 12px 14px; font-size: 13px; line-height: 1.55; color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .submission .when { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--dark); margin-bottom: 6px; font-size: 12px; }
+    .submission .meta { color: var(--muted); font-size: 12px; }
+    .submission img { max-width: 100%; border-radius: 6px; margin-top: 8px; display: block; }
+    .submission .clear { background: none; border: none; color: var(--orange); font-size: 11px; cursor: pointer; padding: 0; margin-top: 8px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; font-family: 'Barlow Condensed', sans-serif; }
+    .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 20px; font-style: italic; background: #fff; border-radius: 10px; }
+    .section-title { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--dark); margin: 6px 4px 4px; font-weight: 700; }
+    .footer { text-align: center; padding: 24px 16px 16px; color: var(--muted); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; }
+    .icon { width: 18px; height: 18px; flex-shrink: 0; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-lg { width: 20px; height: 20px; flex-shrink: 0; stroke-linecap: round; stroke-linejoin: round; }
+    .spin { animation: spin 1s linear infinite; transform-origin: center; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <img src="https://schalkwijktotaalafbouw.nl/wp-content/uploads/2026/01/schalkwijk-logo-dark-clean.png" alt="Schalkwijk Totaalafbouw">
+    </header>
+    <div class="clock">
+      <div class="date" id="date"></div>
+      <div class="time" id="time"></div>
+    </div>
+    <div class="container">
+
+      <section class="card">
+        <h2>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-6 9 6v11a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+          Project
+        </h2>
+        <div class="field">
+          <label for="contractor">Naam onderaannemer</label>
+          <input id="contractor" type="text" autocomplete="name" placeholder="Voornaam Achternaam">
+        </div>
+        <div class="field">
+          <label for="project">Projectnaam / locatie</label>
+          <input id="project" type="text" placeholder="bv. Nieuwbouw Hoofdstraat 12">
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          Tijdregistratie
+        </h2>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="checkinBtn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+            Inchecken
+          </button>
+          <button class="btn btn-secondary" id="checkoutBtn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+            Uitchecken
+          </button>
+        </div>
+        <div class="punch in" id="checkinInfo"></div>
+        <div class="punch out" id="checkoutInfo"></div>
+      </section>
+
+      <section class="card">
+        <h2>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>
+          Foto
+        </h2>
+        <input type="file" accept="image/*" capture="environment" id="photoInput" class="photo-input">
+        <label for="photoInput" class="photo-btn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Foto toevoegen
+        </label>
+        <div class="photo-preview" id="photoPreview" hidden></div>
+      </section>
+
+      <section class="card">
+        <h2>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Opmerkingen
+        </h2>
+        <textarea id="comment" placeholder="Bijzonderheden, materialen, meerwerk..."></textarea>
+      </section>
+
+      <section class="card">
+        <h2>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Overzicht
+        </h2>
+        <div class="status-list" id="statusList"></div>
+      </section>
+
+      <button class="btn btn-primary btn-block" id="submitBtn" type="button" disabled>
+        <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        Registratie versturen
+      </button>
+
+      <section>
+        <div class="section-title">Verzonden registraties</div>
+        <div class="submissions" id="submissions"></div>
+      </section>
+
+      <div class="footer">Schalkwijk Totaalafbouw &middot; Veldregistratie</div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var STORAGE_KEY = 'schalkwijk_submissions_v1';
+  var STATE_KEY = 'schalkwijk_state_v1';
+
+  // ===== Clock =====
+  function updateClock() {
+    var now = new Date();
+    $('date').textContent = now.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    $('time').textContent = now.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ===== State =====
+  var state = { contractor: '', project: '', checkin: null, checkout: null, photo: null, comment: '' };
+
+  function loadState() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
+      if (saved) state = Object.assign(state, saved);
+    } catch (e) { /* ignore */ }
+    $('contractor').value = state.contractor || '';
+    $('project').value = state.project || '';
+    $('comment').value = state.comment || '';
+    if (state.photo) showPhoto(state.photo);
+    renderPunch('checkin');
+    renderPunch('checkout');
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) { /* quota */ }
+  }
+
+  $('contractor').addEventListener('input', function (e) { state.contractor = e.target.value.trim(); saveState(); refresh(); });
+  $('project').addEventListener('input', function (e) { state.project = e.target.value.trim(); saveState(); refresh(); });
+  $('comment').addEventListener('input', function (e) { state.comment = e.target.value; saveState(); refresh(); });
+
+  // ===== GPS =====
+  function fmtTime(iso) {
+    return new Date(iso).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+  function fmtCoord(n) { return n.toFixed(6); }
+
+  var loadingSvg = '<svg class="icon spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.2-8.55"/></svg>';
+
+  function punch(kind, btn) {
+    var original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = loadingSvg + ' Locatie...';
+    function done() { btn.disabled = false; btn.innerHTML = original; }
+    if (!navigator.geolocation) {
+      state[kind] = { ts: new Date().toISOString(), lat: null, lon: null, error: 'Geen GPS' };
+      saveState(); renderPunch(kind); refresh(); done(); return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        state[kind] = { ts: new Date().toISOString(), lat: pos.coords.latitude, lon: pos.coords.longitude, accuracy: pos.coords.accuracy };
+        saveState(); renderPunch(kind); refresh(); done();
+      },
+      function (err) {
+        state[kind] = { ts: new Date().toISOString(), lat: null, lon: null, error: err.message || 'GPS niet beschikbaar' };
+        saveState(); renderPunch(kind); refresh(); done();
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  }
+
+  function renderPunch(kind) {
+    var target = $(kind === 'checkin' ? 'checkinInfo' : 'checkoutInfo');
+    var data = state[kind];
+    if (!data) { target.classList.remove('visible'); target.innerHTML = ''; return; }
+    var label = kind === 'checkin' ? 'Ingecheckt' : 'Uitgecheckt';
+    var coords = data.lat != null
+      ? fmtCoord(data.lat) + ', ' + fmtCoord(data.lon) + ' (&plusmn;' + Math.round(data.accuracy || 0) + ' m)'
+      : (data.error || 'GPS niet beschikbaar');
+    target.innerHTML = '<strong>' + label + '</strong> om ' + fmtTime(data.ts) + '<br>GPS: ' + coords;
+    target.classList.add('visible');
+  }
+
+  $('checkinBtn').addEventListener('click', function (e) { punch('checkin', e.currentTarget); });
+  $('checkoutBtn').addEventListener('click', function (e) { punch('checkout', e.currentTarget); });
+
+  // ===== Photo =====
+  function showPhoto(dataUrl) {
+    var preview = $('photoPreview');
+    preview.innerHTML = '<img src="' + dataUrl + '" alt="Foto"><button type="button" class="remove" id="removePhoto">Foto verwijderen</button>';
+    preview.hidden = false;
+    document.getElementById('removePhoto').addEventListener('click', function () {
+      state.photo = null; saveState();
+      preview.hidden = true; preview.innerHTML = '';
+      $('photoInput').value = '';
+      refresh();
+    });
+  }
+
+  $('photoInput').addEventListener('change', function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var max = 1280;
+        var width = img.width, height = img.height;
+        if (width > max || height > max) {
+          var ratio = Math.min(max / width, max / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        var canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        var dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        state.photo = dataUrl;
+        saveState();
+        showPhoto(dataUrl);
+        refresh();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ===== Status =====
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function refresh() {
+    var items = [
+      { ok: !!state.contractor, label: 'Naam', value: state.contractor || '—' },
+      { ok: !!state.project, label: 'Project', value: state.project || '—' },
+      { ok: !!state.checkin, label: 'Inchecken', value: state.checkin ? fmtTime(state.checkin.ts) : '—' },
+      { ok: !!state.checkout, label: 'Uitchecken', value: state.checkout ? fmtTime(state.checkout.ts) : '—' },
+      { ok: !!state.photo, label: 'Foto', value: state.photo ? 'Toegevoegd' : '—' },
+      { ok: !!(state.comment && state.comment.trim()), label: 'Opmerkingen', value: state.comment && state.comment.trim() ? state.comment.trim().length + ' tekens' : '—' }
+    ];
+    $('statusList').innerHTML = items.map(function (i) {
+      return '<div class="status-row ' + (i.ok ? 'ok' : '') + '"><span class="dot"></span><span class="label">' + i.label + '</span><span class="value">' + escapeHtml(i.value) + '</span></div>';
+    }).join('');
+    $('submitBtn').disabled = !(state.contractor && state.checkin);
+  }
+
+  // ===== Submit =====
+  $('submitBtn').addEventListener('click', function () {
+    if ($('submitBtn').disabled) return;
+    var submission = Object.assign({}, state, { submittedAt: new Date().toISOString() });
+    var all;
+    try { all = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { all = []; }
+    all.unshift(submission);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(all)); } catch (e) { /* quota */ }
+    state = { contractor: state.contractor, project: state.project, checkin: null, checkout: null, photo: null, comment: '' };
+    saveState();
+    $('comment').value = '';
+    $('photoInput').value = '';
+    $('photoPreview').hidden = true;
+    $('photoPreview').innerHTML = '';
+    $('checkinInfo').classList.remove('visible'); $('checkinInfo').innerHTML = '';
+    $('checkoutInfo').classList.remove('visible'); $('checkoutInfo').innerHTML = '';
+    renderSubmissions();
+    refresh();
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  });
+
+  function renderSubmissions() {
+    var wrap = $('submissions');
+    var all;
+    try { all = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { all = []; }
+    if (!all.length) { wrap.innerHTML = '<div class="empty">Nog geen registraties verstuurd.</div>'; return; }
+    wrap.innerHTML = all.map(function (s, idx) {
+      var date = new Date(s.submittedAt).toLocaleString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      var inTime = s.checkin ? fmtTime(s.checkin.ts) : '—';
+      var outTime = s.checkout ? fmtTime(s.checkout.ts) : '—';
+      var coords = s.checkin && s.checkin.lat != null ? fmtCoord(s.checkin.lat) + ', ' + fmtCoord(s.checkin.lon) : '—';
+      return '<div class="submission">'
+        + '<div class="when">' + escapeHtml(date) + '</div>'
+        + '<div><strong>' + escapeHtml(s.contractor || '—') + '</strong>' + (s.project ? ' &middot; ' + escapeHtml(s.project) : '') + '</div>'
+        + '<div class="meta">In: ' + inTime + ' &middot; Uit: ' + outTime + ' &middot; GPS: ' + coords + '</div>'
+        + (s.comment ? '<div class="meta" style="margin-top:4px;">&ldquo;' + escapeHtml(s.comment) + '&rdquo;</div>' : '')
+        + (s.photo ? '<img src="' + s.photo + '" alt="Foto">' : '')
+        + '<button class="clear" data-idx="' + idx + '" type="button">Verwijderen</button>'
+        + '</div>';
+    }).join('');
+    Array.prototype.forEach.call(wrap.querySelectorAll('.clear'), function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = +btn.dataset.idx;
+        var all;
+        try { all = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { all = []; }
+        all.splice(idx, 1);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(all)); } catch (e) { /* ignore */ }
+        renderSubmissions();
+      });
+    });
+  }
+
+  loadState();
+  renderSubmissions();
+  refresh();
+})();
+</script>
+</body>
+</html>
